@@ -65,6 +65,18 @@ def generate_launch_description():
             'usb_zero_copy',
             default_value='False',
             description='use zero copy or not'),
+        DeclareLaunchArgument(
+            'usb_image_topic',
+            default_value='image',
+            description='image topic name'),
+        DeclareLaunchArgument(
+            'usb_camera_info_topic',
+            default_value='camera_info',
+            description='camera info topic name'),
+        DeclareLaunchArgument(
+            'usb_qos_depth',
+            default_value='100',
+            description='qos depth'),
         # 启动零拷贝环境配置node
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(
@@ -86,7 +98,10 @@ def generate_launch_description():
                 {"io_method": LaunchConfiguration('usb_io_method')},
                 {"pixel_format": LaunchConfiguration('usb_pixel_format')},
                 {"video_device": LaunchConfiguration('usb_video_device')},
-                {"zero_copy": LaunchConfiguration('usb_zero_copy')}
+                {"zero_copy": LaunchConfiguration('usb_zero_copy')},
+                {"image_topic": LaunchConfiguration('usb_image_topic')},
+                {"camera_info_topic": LaunchConfiguration('usb_camera_info_topic')},
+                {"qos_depth": LaunchConfiguration('usb_qos_depth')},
             ],
             arguments=['--ros-args', '--log-level', 'warn']
         )

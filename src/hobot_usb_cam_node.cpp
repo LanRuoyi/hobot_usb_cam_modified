@@ -84,6 +84,9 @@ HobotUsbCamNode::HobotUsbCamNode(const rclcpp::NodeOptions & node_options)
   this->declare_parameter("autofocus", false);
   this->declare_parameter("focus", -1);  // 0-255, -1 "leave alone"
   this->declare_parameter("zero_copy", false);
+  this->declare_parameter("image_topic", "image");
+  this->declare_parameter("camera_info_topic", "camera_info");
+  this->declare_parameter("qos_depth", 100);
   this->declare_parameter("camera_calibration_file_path", "");
   
   get_params();
@@ -158,14 +161,14 @@ void HobotUsbCamNode::init()
     m_compressed_image_publisher =
       this->create_publisher<sensor_msgs::msg::CompressedImage>(
       // std::string(BASE_TOPIC_NAME) + "/compressed",
-      "image",
-      rclcpp::QoS(100));
+      m_parameters.image_topic,
+      rclcpp::QoS(m_parameters.qos_depth));
   } else {
-    m_image_publisher = this->create_publisher<sensor_msgs::msg::Image>("image", 10);
+    m_image_publisher = this->create_publisher<sensor_msgs::msg::Image>(m_parameters.image_topic, m_parameters.qos_depth);
   }
   m_cam_info_publisher =
       this->create_publisher<sensor_msgs::msg::CameraInfo>(
-      "camera_info", rclcpp::QoS(100));
+      m_parameters.camera_info_topic, rclcpp::QoS(100));
   m_image_msg->header.frame_id = m_parameters.frame_id;
   RCLCPP_INFO(
     this->get_logger(), "Starting '%s' (%s) at %dx%d via %s (%s) at %i FPS",
@@ -238,7 +241,8 @@ void HobotUsbCamNode::get_params()
       "camera_name", "camera_info_url", "frame_id", "framerate", "image_height", "image_width",
       "io_method", "pixel_format", "av_device_format", "video_device", "brightness", "contrast",
       "saturation", "sharpness", "gain", "auto_white_balance", "white_balance", "autoexposure",
-      "exposure", "autofocus", "focus", "zero_copy", "camera_calibration_file_path"
+      "exposure", "autofocus", "focus", "zero_copy", "image_topic", "camera_info_topic",
+      "qos_depth", "camera_calibration_file_path"
     }
   );
 
@@ -295,6 +299,12 @@ void HobotUsbCamNode::assign_params(const std::vector<rclcpp::Parameter> & param
       m_parameters.focus = parameter.as_int();
     } else if (parameter.get_name() == "zero_copy") {
       m_parameters.zero_copy = parameter.as_bool();
+    } else if (parameter.get_name() == "image_topic") {
+      m_parameters.image_topic = parameter.value_to_string();
+    } else if (parameter.get_name() == "camera_info_topic") {
+      m_parameters.camera_info_topic = parameter.value_to_string();
+    } else if (parameter.get_name() == "qos_depth") {
+      m_parameters.qos_depth = parameter.as_int();
     } else if (parameter.get_name() == "camera_calibration_file_path") {
       m_parameters.camera_calibration_file_path = parameter.value_to_string();
     } else {

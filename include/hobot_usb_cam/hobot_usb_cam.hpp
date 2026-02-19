@@ -98,6 +98,10 @@ typedef struct
   bool autoexposure;
   bool autofocus;
   bool zero_copy;
+  std::string image_topic;
+  std::string camera_info_topic;
+  int buffer_count;
+  int qos_depth;
   std::string camera_calibration_file_path;
 } parameters_t;
 
